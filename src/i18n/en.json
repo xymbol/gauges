@@ -1,0 +1,4 @@
+{
+  "%n satellites": { "one": "%n satellite", "other": "%n satellites" },
+  "+%n more": { "one": "+%n more", "other": "+%n more" }
+}

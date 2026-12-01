@@ -1,0 +1,394 @@
+{
+  "comment": "Every gauge Gauges can show, and the sets that order them. A gauge shows once any of its signals has arrived this session. type picks the face: dial, meter, bar, or a special one (launch, gmeter, altitude, trip, heading, gps). key is the engine field it reads. quantity converts with the units setting: speed (km/h, mph), temperature (C, F), altitude (m, ft), pressure (kPa shown as bar or psi); others stay as they are. maxKey takes the gauge's top from an engine field when the car reports it. Ranges and zones are in metric. zones colour parts of the scale: cold, warn, danger. contexts lists the gauges each situation promotes in Auto, right after the large dial: parked (5 s stopped), spirited (a hard pull, for 30 s), driving. A dial can set curve: linear (default) or progressive (low values spread out); the speedometer's curve is the user's choice (S).",
+  "gauges": [
+    {
+      "id": "speed",
+      "title": "Speed",
+      "type": "dial",
+      "hero": true,
+      "signals": [
+        "speed.car",
+        "speed.gps"
+      ],
+      "quantity": "speed",
+      "min": 0,
+      "max": 180,
+      "imperialMax": 120,
+      "major": 20,
+      "minor": 10
+    },
+    {
+      "id": "rpm",
+      "title": "RPM",
+      "type": "dial",
+      "hero": true,
+      "signals": [
+        "engine.rpm"
+      ],
+      "key": "rpm",
+      "unit": "rpm",
+      "min": 0,
+      "max": 8000,
+      "major": 1000,
+      "minor": 500,
+      "labelDivisor": 1000,
+      "zones": [
+        {
+          "from": 6500,
+          "to": 8000,
+          "kind": "danger"
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "0 to 100",
+      "type": "launch",
+      "signals": [
+        "speed.car",
+        "speed.gps"
+      ]
+    },
+    {
+      "id": "gmeter",
+      "title": "G-meter",
+      "type": "gmeter",
+      "signals": [
+        "course"
+      ]
+    },
+    {
+      "id": "boost",
+      "title": "Boost",
+      "type": "meter",
+      "signals": [
+        "engine.boost"
+      ],
+      "key": "boost_kpa",
+      "quantity": "pressure",
+      "min": -100,
+      "max": 200,
+      "decimals": 2,
+      "imperialDecimals": 1,
+      "zones": [
+        {
+          "from": -100,
+          "to": 0,
+          "kind": "cold"
+        }
+      ]
+    },
+    {
+      "id": "torque",
+      "title": "Torque",
+      "type": "meter",
+      "signals": [
+        "engine.torque"
+      ],
+      "key": "torque_nm",
+      "unit": "Nm",
+      "min": 0,
+      "max": 300,
+      "maxKey": "torque_ref_nm",
+      "decimals": 0
+    },
+    {
+      "id": "coolant",
+      "title": "Coolant",
+      "type": "meter",
+      "signals": [
+        "engine.coolant"
+      ],
+      "key": "coolant_c",
+      "quantity": "temperature",
+      "min": 40,
+      "max": 130,
+      "decimals": 0,
+      "zones": [
+        {
+          "from": 40,
+          "to": 70,
+          "kind": "cold"
+        },
+        {
+          "from": 110,
+          "to": 130,
+          "kind": "danger"
+        }
+      ]
+    },
+    {
+      "id": "oil",
+      "title": "Oil temp",
+      "type": "meter",
+      "signals": [
+        "engine.oil"
+      ],
+      "key": "oil_c",
+      "quantity": "temperature",
+      "min": 40,
+      "max": 150,
+      "decimals": 0,
+      "zones": [
+        {
+          "from": 40,
+          "to": 80,
+          "kind": "cold"
+        },
+        {
+          "from": 130,
+          "to": 150,
+          "kind": "danger"
+        }
+      ]
+    },
+    {
+      "id": "intake",
+      "title": "Intake air",
+      "type": "meter",
+      "signals": [
+        "engine.intake"
+      ],
+      "key": "intake_c",
+      "quantity": "temperature",
+      "min": -20,
+      "max": 80,
+      "decimals": 0,
+      "zones": [
+        {
+          "from": 50,
+          "to": 80,
+          "kind": "warn"
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "title": "Battery",
+      "type": "meter",
+      "signals": [
+        "engine.battery"
+      ],
+      "key": "battery_v",
+      "unit": "V",
+      "min": 8,
+      "max": 16,
+      "decimals": 1,
+      "zones": [
+        {
+          "from": 8,
+          "to": 11.8,
+          "kind": "danger"
+        },
+        {
+          "from": 11.8,
+          "to": 12.4,
+          "kind": "warn"
+        },
+        {
+          "from": 14.8,
+          "to": 15.5,
+          "kind": "warn"
+        },
+        {
+          "from": 15.5,
+          "to": 16,
+          "kind": "danger"
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "title": "Fuel",
+      "type": "bar",
+      "signals": [
+        "engine.fuel"
+      ],
+      "key": "fuel_pct",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "decimals": 0,
+      "labels": [
+        "E",
+        "½",
+        "F"
+      ],
+      "zones": [
+        {
+          "from": 0,
+          "to": 12,
+          "kind": "danger"
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "title": "Engine load",
+      "type": "bar",
+      "signals": [
+        "engine.load"
+      ],
+      "key": "load_pct",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "decimals": 0,
+      "labels": [
+        "0",
+        "50",
+        "100"
+      ]
+    },
+    {
+      "id": "throttle",
+      "title": "Throttle",
+      "type": "bar",
+      "signals": [
+        "engine.throttle"
+      ],
+      "key": "throttle_pct",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "decimals": 0,
+      "labels": [
+        "0",
+        "50",
+        "100"
+      ]
+    },
+    {
+      "id": "altitude",
+      "title": "Altitude",
+      "type": "altitude",
+      "signals": [
+        "altitude"
+      ]
+    },
+    {
+      "id": "trip",
+      "title": "Trip",
+      "type": "trip",
+      "signals": [
+        "position"
+      ]
+    },
+    {
+      "id": "heading",
+      "title": "Heading",
+      "type": "heading",
+      "signals": [
+        "course"
+      ]
+    },
+    {
+      "id": "gps",
+      "title": "Car GPS",
+      "type": "gps",
+      "signals": [
+        "fix"
+      ]
+    }
+  ],
+  "sets": [
+    {
+      "id": "auto",
+      "title": "Auto",
+      "gauges": [
+        "speed",
+        "rpm",
+        "boost",
+        "launch",
+        "gmeter",
+        "coolant",
+        "torque",
+        "fuel",
+        "oil",
+        "trip",
+        "heading",
+        "altitude",
+        "battery",
+        "load",
+        "throttle",
+        "intake",
+        "gps"
+      ]
+    },
+    {
+      "id": "drive",
+      "title": "Drive",
+      "gauges": [
+        "speed",
+        "fuel",
+        "coolant",
+        "trip",
+        "heading",
+        "altitude",
+        "battery"
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Performance",
+      "gauges": [
+        "speed",
+        "rpm",
+        "boost",
+        "torque",
+        "launch",
+        "gmeter",
+        "throttle",
+        "load",
+        "oil",
+        "coolant"
+      ]
+    },
+    {
+      "id": "engine",
+      "title": "Engine",
+      "gauges": [
+        "rpm",
+        "boost",
+        "torque",
+        "coolant",
+        "oil",
+        "battery",
+        "load",
+        "throttle",
+        "intake",
+        "fuel",
+        "speed"
+      ]
+    },
+    {
+      "id": "trip",
+      "title": "Trip",
+      "gauges": [
+        "speed",
+        "trip",
+        "altitude",
+        "heading",
+        "gps",
+        "fuel"
+      ]
+    }
+  ],
+  "contexts": {
+    "parked": [
+      "trip",
+      "fuel",
+      "battery",
+      "coolant",
+      "oil"
+    ],
+    "driving": [],
+    "spirited": [
+      "rpm",
+      "boost",
+      "torque",
+      "gmeter",
+      "launch"
+    ]
+  }
+}

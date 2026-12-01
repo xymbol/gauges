@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gauges
+Comment=Instruments for the car screen
+Exec=gauges
+Icon=gauges
+Terminal=false
+Categories=Utility;
+StartupWMClass=gauges

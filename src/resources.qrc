@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="Panel.qml">Panel.qml</file>
+        <file alias="GaugeView.qml">GaugeView.qml</file>
+        <file alias="Dial.qml">Dial.qml</file>
+        <file alias="Meter.qml">Meter.qml</file>
+        <file alias="BarGauge.qml">BarGauge.qml</file>
+        <file alias="Compass.qml">Compass.qml</file>
+        <file alias="TripTile.qml">TripTile.qml</file>
+        <file alias="GpsTile.qml">GpsTile.qml</file>
+        <file alias="LaunchTimer.qml">LaunchTimer.qml</file>
+        <file alias="GMeter.qml">GMeter.qml</file>
+        <file alias="AltitudeChart.qml">AltitudeChart.qml</file>
+        <file alias="Units.js">Units.js</file>
+        <file alias="gauges.json">gauges.json</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+    </qresource>
+</RCC>

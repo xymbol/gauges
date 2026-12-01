@@ -1,0 +1,23 @@
+pkgname=gauges
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Instruments for the car screen, from the car itself through carscreen'
+arch=('x86_64' 'aarch64')
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland')
+makedepends=('gcc' 'make')
+source=()
+sha256sums=()
+
+build() {
+  cd "$startdir/.."
+  ./bin/build
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 build/gauges "$pkgdir/usr/bin/gauges"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$startdir/gauges.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/gauges.svg"
+  install -Dm644 "$startdir/gauges.desktop" "$pkgdir/usr/share/applications/gauges.desktop"
+}

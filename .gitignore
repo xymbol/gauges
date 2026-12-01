@@ -1,0 +1,7 @@
+/build/
+/pkgbuild/pkg/
+/pkgbuild/src/
+*.pkg.tar.*
+# Recorded drives and logs
+*.jsonl
+*.log

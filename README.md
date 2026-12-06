@@ -53,7 +53,8 @@ The order stays put while driving, apart from three things:
   that car drops to the end; it is applied when the car parks, never mid-drive. A gauge's
   scale widens to what the car has shown, rounded to a tidy step (230 kPa of boost widens the
   boost gauge to 2.5 bar), and carobd's learned ranges count too. Boost shows once the car
-  has boosted, or reports its turbo's own sensor, so an engine without a turbo never shows it.
+  has boosted, or reports its turbo's own sensor, so an engine without a turbo never shows it. Moving
+  the adapter to another vehicle clears the engine gauges, which come back with its readings.
 
 Car data (speed sensor, gear, GPS, heading, altitude) comes from carscreen. Engine data comes
 from [carobd](https://github.com/xymbol/carobd) as `engine` events on its own socket (`--obd-socket`, default

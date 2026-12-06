@@ -382,6 +382,34 @@ private slots:
         QCOMPARE(sensor.gauges(), QStringList({"rpm", "boost"}));
     }
 
+    // Swapping the adapter to another vehicle: the last one's engine gauges and alerts go,
+    // the car's own signals (speed, GPS) stay, and the new one's readings bring theirs back.
+    void anotherVehicleStartsClean()
+    {
+        QTemporaryDir dir;
+        Instruments in(dir.filePath("state.json"));
+        Dashboard dash(dir.filePath("dashboard.json"), SRCDIR "gauges.json", dir.filePath("cars"));
+        Backend backend(&in, &dash);
+        backend.handleLine(R"({"event":"location","t":1,"fix":true,"lat":-34.6,"lon":-58.38,"speed_kmh":0,"course_deg":90,"alt_m":20})");
+        backend.handleLine(R"({"event":"obd","t":1,"car":"TURBOCAR"})");
+        backend.handleLine(R"({"event":"engine","t":1,"rpm":800,"coolant_c":120,"oil_c":95,"boost_kpa":-50,"boost_sensor_kpa":51})");
+        backend.handleLine(R"({"event":"engine","t":4,"rpm":800,"coolant_c":120,"oil_c":95,"boost_kpa":-50,"boost_sensor_kpa":51})");
+        QVERIFY(dash.gauges().contains("oil"));
+        QVERIFY(dash.gauges().contains("boost"));
+        QVERIFY(dash.alerts().contains("coolant"));
+
+        backend.handleLine(R"({"event":"engine","t":5,"stale":true})");
+        backend.handleLine(R"({"event":"obd","t":6,"car":"SCOOTER"})");
+        QVERIFY(!dash.gauges().contains("oil"));
+        QVERIFY(!dash.gauges().contains("rpm"));
+        QVERIFY(dash.alerts().isEmpty());
+        QVERIFY(dash.gauges().contains("trip"));
+        backend.handleLine(R"({"event":"engine","t":6,"rpm":1900,"coolant_c":25,"boost_kpa":-54})");
+        QVERIFY(dash.gauges().contains("rpm"));
+        QVERIFY(!dash.gauges().contains("oil"));
+        QVERIFY(!dash.gauges().contains("boost"));
+    }
+
     // Per car: a gauge that never moves drops to the end of Auto, ranges widen to what the
     // car shows, and both survive a restart. Another car starts fresh.
     void learnsEachCar()

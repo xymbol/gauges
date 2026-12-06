@@ -290,6 +290,15 @@ void Dashboard::setCar(const QString &car) {
     if (car == m_car)
         return;
     saveProfile();
+    // Another vehicle on the same adapter: what the last one reported says nothing about this
+    // one, so its engine gauges and alerts go, and come back as this one's readings arrive.
+    if (!m_car.isEmpty()) {
+        for (auto it = m_signals.begin(); it != m_signals.end();)
+            it = it->startsWith("engine.") ? m_signals.erase(it) : std::next(it);
+        m_dangerSince.clear();
+        m_safeSince.clear();
+        m_alertOrder.clear();
+    }
     m_car = car;
     m_learned.clear();
     loadProfile();

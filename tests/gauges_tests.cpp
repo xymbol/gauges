@@ -243,6 +243,25 @@ private slots:
         QCOMPARE(backend.engine().value("torque_ref_nm").toDouble(), 230.0);
     }
 
+    // With the engine stopped, load and throttle are not live: blank, but their tiles stay.
+    void engineOffBlanksLoadAndThrottle()
+    {
+        QTemporaryDir dir;
+        Instruments in(dir.filePath("state.json"));
+        Dashboard dash(dir.filePath("dashboard.json"), SRCDIR "gauges.json", dir.filePath("cars"));
+        Backend backend(&in, &dash);
+        backend.handleLine(R"({"event":"engine","t":1,"rpm":800,"load_pct":28,"throttle_pct":14})");
+        QCOMPARE(backend.engine().value("load_pct").toDouble(), 28.0);
+        backend.handleLine(R"({"event":"engine","t":2,"rpm":0,"load_pct":67,"throttle_pct":14,"coolant_c":66})");
+        QVERIFY(!backend.engine().contains("load_pct"));
+        QVERIFY(!backend.engine().contains("throttle_pct"));
+        QCOMPARE(backend.engine().value("coolant_c").toDouble(), 66.0);
+        QVERIFY(dash.gauges().contains("load"));
+        QVERIFY(dash.gauges().contains("throttle"));
+        backend.handleLine(R"({"event":"engine","t":3,"rpm":790,"load_pct":27,"throttle_pct":14})");
+        QCOMPARE(backend.engine().value("load_pct").toDouble(), 27.0);
+    }
+
     void staleLocationClearsMotion()
     {
         QTemporaryDir dir;

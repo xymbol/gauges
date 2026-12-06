@@ -64,7 +64,8 @@ from [carobd](https://github.com/xymbol/carobd) as `engine` events on its own so
 ```
 
 Every field is optional. Oil pressure is not a standard OBD reading, so there is no gauge for
-it yet.
+it yet. With the engine stopped (0 rpm) load and throttle show blank: the car still
+reports them, but they are not live.
 
 The cars report about once a second, so the 0 to 100 time is interpolated between samples
 and good to a few tenths. Neither the cars nor OBD say which units the driver uses, so km/h

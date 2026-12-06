@@ -69,7 +69,7 @@ reports them, but they are not live.
 
 The cars report about once a second, so the 0 to 100 time is interpolated between samples
 and good to a few tenths. Neither the cars nor OBD say which units the driver uses, so km/h
-or mph is a setting (`U`); with mph, temperatures show in °F and altitude in feet. Units,
+or mph is a setting (`U`); with mph, temperatures show in °F, altitude in feet and torque in lb-ft. Units,
 best times and the chosen set are remembered in `~/.local/state/gauges/`.
 
 ## Look

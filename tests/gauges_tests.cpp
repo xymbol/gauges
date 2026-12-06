@@ -1,4 +1,5 @@
 #include <QDir>
+#include <QJSEngine>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -394,6 +395,20 @@ private slots:
         again.setCar("vin-JTDOTHER");
         QVERIFY(!again.flat("intake"));
         QCOMPARE(again.range("boost").value("max").toDouble(), 200.0);
+    }
+
+    // Torque shows in lb-ft with the imperial units, as cars in the US report it.
+    void unitsConvertTorque()
+    {
+        QFile file(SRCDIR "Units.js");
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QJSEngine js;
+        js.evaluate(QString::fromUtf8(file.readAll()).remove(".pragma library"));
+        const QJSValue spec = js.evaluate("({quantity: 'torque', min: 0, max: 300})");
+        QCOMPARE(js.globalObject().property("unit").call({spec, false}).toString(), QString("Nm"));
+        QCOMPARE(js.globalObject().property("unit").call({spec, true}).toString(), QString("lb-ft"));
+        QCOMPARE(js.globalObject().property("convert").call({"torque", 300, false}).toNumber(), 300.0);
+        QCOMPARE(qRound(js.globalObject().property("convert").call({"torque", 300, true}).toNumber()), 221);
     }
 
     void tripCountsMovingDistance()

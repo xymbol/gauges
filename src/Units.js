@@ -1,8 +1,8 @@
 .pragma library
 
 // Display units. Data and gauges.json are metric; imperial converts speed, temperature,
-// altitude and pressure (kPa shows as bar or psi), and leaves the rest (rpm, volts, percent,
-// Nm) as they are.
+// altitude, pressure (kPa shows as bar or psi) and torque (Nm to lb-ft), and leaves the rest
+// (rpm, volts, percent) as they are.
 
 function convert(quantity, value, imperial) {
     if (value === undefined || value === null || isNaN(value))
@@ -17,6 +17,7 @@ function convert(quantity, value, imperial) {
     case "temperature": return value * 9 / 5 + 32
     case "altitude": return value / 0.3048
     case "pressure": return value * 0.1450377
+    case "torque": return value * 0.7375621
     default: return value
     }
 }
@@ -27,6 +28,7 @@ function unit(spec, imperial) {
     case "temperature": return imperial ? "°F" : "°C"
     case "altitude": return imperial ? "ft" : "m"
     case "pressure": return imperial ? "psi" : "bar"
+    case "torque": return imperial ? "lb-ft" : "Nm"
     default: return spec.unit || ""
     }
 }

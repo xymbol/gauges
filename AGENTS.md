@@ -15,7 +15,7 @@ Read README.md first.
 - `src/backend.*`: the sockets, event parsing, `--demo` and `--replay`.
 - QML: `Main.qml` (layout and set bar), `GaugeView.qml` (picks a face), faces `Dial`,
   `Meter`, `BarGauge`, `Compass`, `TripTile`, `GpsTile`, `LaunchTimer`, `GMeter`,
-  `AltitudeChart`; `Units.js` converts for mph, °F and feet.
+  `AltitudeChart`; `Units.js` converts for mph, °F, feet and lb-ft.
 - `Dial` and `Meter` draw in two canvases: `face` (track, zones, ticks, labels; repainted
   only on size, range or theme changes) and the moving `arc`/`needle`, drawn from `shown`.
   `shown` sweeps linearly to each new value over the gap since the previous one (150 to

@@ -1,5 +1,5 @@
 {
-  "comment": "Every gauge Gauges can show, and the sets that order them. A gauge shows once any of its signals has arrived this session. type picks the face: dial, meter, bar, or a special one (launch, gmeter, altitude, trip, heading, gps). key is the engine field it reads. quantity converts with the units setting: speed (km/h, mph), temperature (C, F), altitude (m, ft), pressure (kPa shown as bar or psi); others stay as they are. maxKey takes the gauge's top from an engine field when the car reports it. Ranges and zones are in metric. zones colour parts of the scale: cold, warn, danger. contexts lists the gauges each situation promotes in Auto, right after the large dial: parked (5 s stopped), spirited (a hard pull, for 30 s), driving. A dial can set curve: linear (default) or progressive (low values spread out); the speedometer's curve is the user's choice (S).",
+  "comment": "Every gauge Gauges can show, and the sets that order them. A gauge shows once any of its signals has arrived this session. type picks the face: dial, meter, bar, or a special one (launch, gmeter, altitude, trip, heading, gps). key is the engine field it reads. quantity converts with the units setting: speed (km/h, mph), temperature (C, F), altitude (m, ft), pressure (kPa shown as bar or psi), torque (Nm, lb-ft); others stay as they are. maxKey takes the gauge's top from an engine field when the car reports it. Ranges and zones are in metric. zones colour parts of the scale: cold, warn, danger. contexts lists the gauges each situation promotes in Auto, right after the large dial: parked (5 s stopped), spirited (a hard pull, for 30 s), driving. A dial can set curve: linear (default) or progressive (low values spread out); the speedometer's curve is the user's choice (S).",
   "gauges": [
     {
       "id": "speed",
@@ -86,7 +86,7 @@
         "engine.torque"
       ],
       "key": "torque_nm",
-      "unit": "Nm",
+      "quantity": "torque",
       "min": 0,
       "max": 300,
       "maxKey": "torque_ref_nm",

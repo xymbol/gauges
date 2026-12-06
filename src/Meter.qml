@@ -16,28 +16,59 @@ Item {
     readonly property double sweep: 270
     readonly property string zone: isNaN(value) ? "" : Units.zoneAt(zones, value)
 
-    onValueChanged: canvas.requestPaint()
-    onMinChanged: canvas.requestPaint()
-    onAccentChanged: canvas.requestPaint()
+    // The arc follows `value` smoothly: each new sample is reached at a steady pace over the
+    // time since the one before, so the arc moves on just as the next sample comes in. The
+    // number always shows the real value.
+    property double shown: NaN
+    property double lastSample: 0
+    NumberAnimation { id: follow; target: meter; property: "shown"; easing.type: Easing.Linear }
+    onValueChanged: {
+        const now = Date.now()
+        const gap = lastSample > 0 ? now - lastSample : 0
+        lastSample = now
+        follow.stop()
+        if (isNaN(value) || isNaN(shown)) {
+            shown = value
+            return
+        }
+        follow.from = shown
+        follow.to = value
+        follow.duration = Math.min(1000, Math.max(150, gap))
+        follow.start()
+    }
+
+    // The scale (track, zones, ticks, labels) is drawn once; only the needle above it moves.
+    function repaint() {
+        face.requestPaint()
+        needle.requestPaint()
+    }
+    onShownChanged: needle.requestPaint()
+    onMinChanged: repaint()
+    onMaxChanged: repaint()
+    onZonesChanged: repaint()
+    onAccentChanged: needle.requestPaint()
 
     // Canvases paint once with the colours of that moment: repaint on a theme change.
     Connections {
         target: theme
-        function onChanged() { canvas.requestPaint() }
+        function onChanged() { meter.repaint() }
     }
 
+    readonly property real size: Math.min(width, height)
+    readonly property real radius: size / 2 - 6
+    function angle(v) { return startAngle + sweep * Math.min(1, Math.max(0, (v - min) / (max - min))) }
+
     Canvas {
-        id: canvas
+        id: face
         anchors.fill: parent
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
-            const size = Math.min(width, height)
-            const cx = width / 2, cy = height / 2 + size * 0.04, r = size / 2 - 6
+            const cx = width / 2, cy = height / 2 + meter.size * 0.04, r = meter.radius
             const rad = a => a * Math.PI / 180
-            const angle = v => meter.startAngle + meter.sweep * Math.min(1, Math.max(0, (v - meter.min) / (meter.max - meter.min)))
+            const angle = meter.angle
 
             ctx.lineWidth = Math.max(4, r * 0.09)
             ctx.strokeStyle = theme.track
@@ -68,11 +99,23 @@ Item {
                     ctx.fillText(meter.max - meter.min < 10 ? v.toFixed(1) : Math.round(v).toString(),
                                  cx + r * 0.58 * Math.cos(a), cy + r * 0.58 * Math.sin(a))
             }
+        }
+    }
 
-            if (!isNaN(meter.value)) {
-                const a = rad(angle(meter.value))
-                ctx.strokeStyle = meter.zone === "danger" || meter.zone === "warn" || meter.zone === "cold"
-                                  ? Units.zoneColor(meter.zone, theme) : meter.accent
+    Canvas {
+        id: needle
+        anchors.fill: parent
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            if (!isNaN(meter.shown)) {
+                const cx = width / 2, cy = height / 2 + meter.size * 0.04, r = meter.radius
+                const a = meter.angle(meter.shown) * Math.PI / 180
+                const zone = Units.zoneAt(meter.zones, meter.shown)
+                ctx.strokeStyle = zone === "danger" || zone === "warn" || zone === "cold"
+                                  ? Units.zoneColor(zone, theme) : meter.accent
                 ctx.lineWidth = Math.max(3, r * 0.05)
                 ctx.lineCap = "round"
                 ctx.beginPath()

@@ -26,19 +26,51 @@ Item {
     readonly property double startAngle: 150
     readonly property double sweep: 240
 
-    onValueChanged: canvas.requestPaint()
-    onMaxChanged: canvas.requestPaint()
-    onCurveChanged: canvas.requestPaint()
-    onAccentChanged: canvas.requestPaint()
+    // The arc follows `value` smoothly: each new sample is reached at a steady pace over the
+    // time since the one before, so the arc moves on just as the next sample comes in. The
+    // number always shows the real value.
+    property double shown: NaN
+    property double lastSample: 0
+    NumberAnimation { id: follow; target: dial; property: "shown"; easing.type: Easing.Linear }
+    onValueChanged: {
+        const now = Date.now()
+        const gap = lastSample > 0 ? now - lastSample : 0
+        lastSample = now
+        follow.stop()
+        if (isNaN(value) || isNaN(shown)) {
+            shown = value
+            return
+        }
+        follow.from = shown
+        follow.to = value
+        follow.duration = Math.min(1000, Math.max(150, gap))
+        follow.start()
+    }
+
+    // The scale (track, zones, ticks, labels) is drawn once; only the arc above it moves.
+    function repaint() {
+        face.requestPaint()
+        arc.requestPaint()
+    }
+    onShownChanged: arc.requestPaint()
+    onMinChanged: repaint()
+    onMaxChanged: repaint()
+    onCurveChanged: repaint()
+    onZonesChanged: repaint()
+    onAccentChanged: arc.requestPaint()
 
     // Canvases paint once with the colours of that moment: repaint on a theme change.
     Connections {
         target: theme
-        function onChanged() { canvas.requestPaint() }
+        function onChanged() { dial.repaint() }
     }
 
+    readonly property real radius: Math.min(width, height) / 2 - Math.max(8, Math.min(width, height) * 0.04)
+    readonly property real thickness: Math.max(6, radius * 0.065)
+    function angle(v) { return startAngle + sweep * fraction(v) }
+
     Canvas {
-        id: canvas
+        id: face
         anchors.fill: parent
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -46,10 +78,10 @@ Item {
             const ctx = getContext("2d")
             ctx.reset()
             const cx = width / 2, cy = height / 2
-            const r = Math.min(width, height) / 2 - Math.max(8, Math.min(width, height) * 0.04)
-            const thick = Math.max(6, r * 0.065)
+            const r = dial.radius
+            const thick = dial.thickness
             const rad = a => a * Math.PI / 180
-            const angle = v => dial.startAngle + dial.sweep * dial.fraction(v)
+            const angle = dial.angle
 
             ctx.lineCap = "round"
             ctx.lineWidth = thick
@@ -67,15 +99,6 @@ Item {
                 ctx.stroke()
             }
             ctx.globalAlpha = 1
-
-            if (!isNaN(dial.value)) {
-                const kind = Units.zoneAt(dial.zones, dial.value)
-                ctx.lineCap = "round"
-                ctx.strokeStyle = kind === "danger" ? theme.danger : dial.accent
-                ctx.beginPath()
-                ctx.arc(cx, cy, r, rad(dial.startAngle), rad(angle(dial.value) + 0.01))
-                ctx.stroke()
-            }
 
             // Sizes scale with the dial, so labels clear the ticks on every screen.
             ctx.lineCap = "butt"
@@ -115,6 +138,27 @@ Item {
                     ctx.fillText(Math.round(v / dial.labelDivisor).toString(), cx + lr * Math.cos(a), cy + lr * Math.sin(a))
                 }
             }
+        }
+    }
+
+    Canvas {
+        id: arc
+        anchors.fill: parent
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            if (isNaN(dial.shown))
+                return
+            const rad = a => a * Math.PI / 180
+            const kind = Units.zoneAt(dial.zones, dial.shown)
+            ctx.lineWidth = dial.thickness
+            ctx.lineCap = "round"
+            ctx.strokeStyle = kind === "danger" ? theme.danger : dial.accent
+            ctx.beginPath()
+            ctx.arc(width / 2, height / 2, dial.radius, rad(dial.startAngle), rad(dial.angle(dial.shown) + 0.01))
+            ctx.stroke()
         }
     }
 

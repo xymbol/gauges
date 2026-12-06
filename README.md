@@ -87,6 +87,10 @@ restyles all of them at once:
 | accent | `accent` | needles, filled arcs, units, the current set |
 | cold, warn, danger, ok | `cyan` (or `blue`), `yellow`, `red`, `green` | zones and alerts |
 
+Arcs and needles sweep to each new reading over the time since the one before, so they
+move steadily instead of jumping, about one reading behind; the numbers always show the
+latest reading.
+
 A light theme (`mode = "light"`) makes the whole app light. `src/theme.{h,cpp}` is the same
 file in gauges and carview; keep them in step.
 

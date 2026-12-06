@@ -52,7 +52,8 @@ The order stays put while driving, apart from three things:
   reports) has a profile in `~/.local/state/gauges/cars/`. A gauge that has never moved in
   that car drops to the end; it is applied when the car parks, never mid-drive. A gauge's
   scale widens to what the car has shown, rounded to a tidy step (230 kPa of boost widens the
-  boost gauge to 2.5 bar), and carobd's learned ranges count too.
+  boost gauge to 2.5 bar), and carobd's learned ranges count too. Boost shows once the car
+  has boosted, or reports its turbo's own sensor, so an engine without a turbo never shows it.
 
 Car data (speed sensor, gear, GPS, heading, altitude) comes from carscreen. Engine data comes
 from [carobd](https://github.com/xymbol/carobd) as `engine` events on its own socket (`--obd-socket`, default

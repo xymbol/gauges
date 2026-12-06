@@ -172,7 +172,8 @@ void Backend::handle(const QJsonObject &e) {
         static const QList<QPair<QString, QString>> fields{
             {"rpm", "rpm"}, {"coolant_c", "coolant"}, {"load_pct", "load"}, {"throttle_pct", "throttle"},
             {"battery_v", "battery"}, {"fuel_pct", "fuel"}, {"intake_c", "intake"},
-            {"oil_c", "oil"}, {"boost_kpa", "boost"}, {"torque_nm", "torque"}, {"torque_ref_nm", "torqueref"}};
+            {"oil_c", "oil"}, {"boost_kpa", "boost"}, {"boost_sensor_kpa", "boostsensor"}, {"torque_nm", "torque"},
+            {"torque_ref_nm", "torqueref"}};
         // With the engine stopped the ECU still reports load and throttle, but they are not
         // live (load follows the unpumped manifold, about 67 %): blank them, keep the tiles.
         const bool stopped = e.value("rpm").isDouble() && e.value("rpm").toDouble() == 0;

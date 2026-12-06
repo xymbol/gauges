@@ -76,10 +76,19 @@ Dashboard::~Dashboard() {
 }
 
 bool Dashboard::available(const QString &gauge) const {
-    for (const auto &signal : m_gauges.value(gauge).value("signals").toArray())
-        if (m_signals.contains(signal.toString()))
-            return true;
-    return false;
+    const auto spec = m_gauges.value(gauge);
+    bool arrived = false;
+    for (const auto &signal : spec.value("signals").toArray())
+        arrived = arrived || m_signals.contains(signal.toString());
+    if (!arrived)
+        return false;
+    // Some readings only mean something once the car has shown them: boost from manifold
+    // pressure is only vacuum on an engine without a turbo.
+    if (spec.contains("showsAbove") && !m_signals.contains(spec.value("showsWith").toString())) {
+        const auto l = m_learned.value(gauge);
+        return l.samples > 0 && l.max >= spec.value("showsAbove").toDouble();
+    }
+    return true;
 }
 
 QStringList Dashboard::gauges() const {
@@ -209,6 +218,7 @@ void Dashboard::observe(const QString &gauge, double value, double t) {
     }
 
     // Learning.
+    const bool wasAvailable = available(gauge);
     auto &l = m_learned[gauge];
     l.min = l.samples ? std::min(l.min, value) : value;
     l.max = l.samples ? std::max(l.max, value) : value;
@@ -218,7 +228,7 @@ void Dashboard::observe(const QString &gauge, double value, double t) {
         m_lastSave = t;
         saveProfile();
     }
-    if (alertsChanged)
+    if (alertsChanged || available(gauge) != wasAvailable)
         emit changed();
 }
 
@@ -290,6 +300,7 @@ void Dashboard::setCar(const QString &car) {
 }
 
 void Dashboard::learnRanges(const QVariantMap &ranges) {
+    const QStringList before = gauges();
     bool widened = false;
     for (auto it = ranges.begin(); it != ranges.end(); ++it) {
         const QString gauge = gaugeForKey(it.key());
@@ -308,6 +319,8 @@ void Dashboard::learnRanges(const QVariantMap &ranges) {
     if (widened) {
         m_rangesVersion++;
         emit rangesChanged();
+        if (gauges() != before)
+            emit changed();
     }
 }
 

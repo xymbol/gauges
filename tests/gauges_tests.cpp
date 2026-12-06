@@ -238,7 +238,7 @@ private slots:
         QVERIFY(dash.gauges().contains("trip"));
         QVERIFY(dash.gauges().contains("altitude"));
         // A turbo car from carobd: boost and torque appear, near the top.
-        backend.handleLine(R"({"event":"engine","t":3,"boost_kpa":-0.2,"torque_nm":14,"torque_ref_nm":230})");
+        backend.handleLine(R"({"event":"engine","t":3,"boost_kpa":-0.2,"boost_sensor_kpa":101,"torque_nm":14,"torque_ref_nm":230})");
         QCOMPARE(dash.gauges().mid(0, 3), QStringList({"speed", "rpm", "boost"}));
         QVERIFY(dash.gauges().contains("torque"));
         QCOMPARE(backend.engine().value("torque_ref_nm").toDouble(), 230.0);
@@ -334,7 +334,8 @@ private slots:
     {
         QTemporaryDir dir;
         Dashboard dash(dir.filePath("dashboard.json"), SRCDIR "gauges.json", dir.filePath("cars"));
-        for (const char *s : {"speed.car", "engine.rpm", "engine.boost", "engine.coolant", "engine.fuel", "position"})
+        for (const char *s : {"speed.car", "engine.rpm", "engine.boost", "engine.boostsensor", "engine.coolant",
+                              "engine.fuel", "position"})
             dash.seen(s);
         const QStringList driving{"speed", "rpm", "boost", "launch", "coolant", "fuel", "trip"};
         QCOMPARE(dash.context(), QString("driving"));
@@ -351,6 +352,34 @@ private slots:
         QCOMPARE(dash.context(), QString("spirited"));  // still within 30 s of the pull
         dash.motion(41, 60, "D", 15, 2000, -20);
         QCOMPARE(dash.context(), QString("driving"));
+    }
+
+    // Boost from manifold pressure is only vacuum without a turbo: it shows once the car has
+    // boosted (remembered per car, carobd's ranges count) or reports the turbo's own sensor.
+    void boostWaitsForATurbo()
+    {
+        QTemporaryDir dir;
+        Instruments in(dir.filePath("state.json"));
+        Dashboard dash(dir.filePath("dashboard.json"), SRCDIR "gauges.json", dir.filePath("cars"));
+        Backend backend(&in, &dash);
+        backend.handleLine(R"({"event":"obd","t":1,"car":"NATURAL","ranges":{"boost_kpa":[-77,2]}})");
+        backend.handleLine(R"({"event":"engine","t":1,"rpm":800,"boost_kpa":-56})");
+        backend.handleLine(R"({"event":"engine","t":2,"rpm":4000,"boost_kpa":3})");
+        QCOMPARE(dash.gauges(), QStringList({"rpm"}));
+        backend.handleLine(R"({"event":"engine","t":3,"rpm":3000,"boost_kpa":40})");
+        QCOMPARE(dash.gauges(), QStringList({"rpm", "boost"}));
+
+        Dashboard again(dir.filePath("dashboard2.json"), SRCDIR "gauges.json", dir.filePath("cars"));
+        Backend second(&in, &again);
+        second.handleLine(R"({"event":"engine","t":1,"rpm":800,"boost_kpa":-56})");
+        QCOMPARE(again.gauges(), QStringList({"rpm"}));
+        second.handleLine(R"({"event":"obd","t":2,"car":"TURBO","ranges":{"boost_kpa":[-70,90]}})");
+        QCOMPARE(again.gauges(), QStringList({"rpm", "boost"}));
+
+        Dashboard sensor(dir.filePath("dashboard3.json"), SRCDIR "gauges.json", dir.filePath("cars"));
+        Backend third(&in, &sensor);
+        third.handleLine(R"({"event":"engine","t":1,"rpm":800,"boost_kpa":-56,"boost_sensor_kpa":45})");
+        QCOMPARE(sensor.gauges(), QStringList({"rpm", "boost"}));
     }
 
     // Per car: a gauge that never moves drops to the end of Auto, ranges widen to what the

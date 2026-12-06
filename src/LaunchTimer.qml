@@ -31,12 +31,10 @@ Item {
         Rectangle {
             width: parent.width
             height: 6
-            radius: 3
             color: theme.track
             Rectangle {
                 width: parent.width * root.instruments.launchProgress
                 height: parent.height
-                radius: 3
                 color: theme.accent
                 Behavior on width { NumberAnimation { duration: 150 } }
             }

@@ -29,7 +29,7 @@ Item {
         anchors { left: parent.left; right: parent.right; bottom: names.top; bottomMargin: 6 }
         height: Math.max(10, bar.height * 0.14)
 
-        Rectangle { anchors.fill: parent; radius: Math.min(4, theme.radius); color: theme.track }
+        Rectangle { anchors.fill: parent; color: theme.track }
         Repeater {
             model: bar.zones
             delegate: Rectangle {
@@ -44,7 +44,6 @@ Item {
         Rectangle {
             width: track.width * bar.fraction
             height: parent.height - 3
-            radius: Math.min(4, theme.radius)
             color: bar.zone === "danger" ? theme.danger : theme.accent
             Behavior on width { NumberAnimation { duration: 200 } }
         }

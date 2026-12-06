@@ -21,7 +21,6 @@ Item {
                     width: 8
                     height: 10 + index * 2
                     anchors.bottom: parent.bottom
-                    radius: 1
                     color: index < backend.satellites ? theme.accent : theme.track
                 }
             }

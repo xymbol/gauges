@@ -100,7 +100,8 @@ Item {
             const rad = a => a * Math.PI / 180
             const angle = dial.angle
 
-            ctx.lineCap = "round"
+            // Square ends, here and on the moving arc: the arc stops exactly at its value.
+            ctx.lineCap = "butt"
             ctx.lineWidth = thick
             ctx.strokeStyle = theme.track
             ctx.beginPath()
@@ -171,10 +172,10 @@ Item {
             const rad = a => a * Math.PI / 180
             const kind = Units.zoneAt(dial.zones, dial.shown)
             ctx.lineWidth = dial.thickness
-            ctx.lineCap = "round"
+            ctx.lineCap = "butt"
             ctx.strokeStyle = kind === "danger" ? theme.danger : dial.accent
             ctx.beginPath()
-            ctx.arc(width / 2, height / 2, dial.radius, rad(dial.startAngle), rad(dial.angle(dial.shown) + 0.01))
+            ctx.arc(width / 2, height / 2, dial.radius, rad(dial.startAngle), rad(dial.angle(dial.shown)))
             ctx.stroke()
         }
     }

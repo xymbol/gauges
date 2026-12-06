@@ -14,7 +14,7 @@ Item {
     property color accent: theme.accent
     readonly property double startAngle: 135
     readonly property double sweep: 270
-    readonly property string zone: isNaN(value) ? "" : Units.zoneAt(zones, value)
+    readonly property string zone: isNaN(figure) ? "" : Units.zoneAt(zones, figure)
 
     // The arc follows `value` smoothly: each new sample is reached at a steady pace over the
     // time since the one before, so the arc moves on just as the next sample comes in. The
@@ -22,8 +22,25 @@ Item {
     property double shown: NaN
     property double lastSample: 0
     NumberAnimation { id: follow; target: meter; property: "shown"; easing.type: Easing.Linear }
+    // The number changes at most every figureEvery ms, to the latest reading: five readings a
+    // second are too many to read as digits, while the arc takes every one.
+    readonly property int figureEvery: 330
+    property double figure: NaN
+    property double lastFigure: 0
+    Timer { id: figureTimer; interval: meter.figureEvery; onTriggered: meter.showFigure() }
+    function showFigure() {
+        figure = value
+        lastFigure = Date.now()
+    }
     onValueChanged: {
         const now = Date.now()
+        if (isNaN(value) || isNaN(figure) || now - lastFigure >= figureEvery) {
+            figureTimer.stop()
+            showFigure()
+        } else if (!figureTimer.running) {
+            figureTimer.interval = figureEvery - (now - lastFigure)
+            figureTimer.start()
+        }
         const gap = lastSample > 0 ? now - lastSample : 0
         lastSample = now
         follow.stop()
@@ -132,7 +149,7 @@ Item {
 
     Text {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Math.min(meter.width, meter.height) * 0.02 }
-        text: isNaN(meter.value) ? "––" : meter.value.toLocaleString(Qt.locale(), 'f', meter.decimals) + " " + meter.unit
+        text: isNaN(meter.figure) ? "––" : meter.figure.toLocaleString(Qt.locale(), 'f', meter.decimals) + " " + meter.unit
         color: meter.zone === "danger" ? theme.danger : theme.text
         font.pixelSize: Math.max(14, Math.round(Math.min(meter.width, meter.height) * 0.13))
         font.weight: Font.Bold

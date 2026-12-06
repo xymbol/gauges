@@ -32,8 +32,25 @@ Item {
     property double shown: NaN
     property double lastSample: 0
     NumberAnimation { id: follow; target: dial; property: "shown"; easing.type: Easing.Linear }
+    // The number changes at most every figureEvery ms, to the latest reading: five readings a
+    // second are too many to read as digits, while the arc takes every one.
+    readonly property int figureEvery: 330
+    property double figure: NaN
+    property double lastFigure: 0
+    Timer { id: figureTimer; interval: dial.figureEvery; onTriggered: dial.showFigure() }
+    function showFigure() {
+        figure = value
+        lastFigure = Date.now()
+    }
     onValueChanged: {
         const now = Date.now()
+        if (isNaN(value) || isNaN(figure) || now - lastFigure >= figureEvery) {
+            figureTimer.stop()
+            showFigure()
+        } else if (!figureTimer.running) {
+            figureTimer.interval = figureEvery - (now - lastFigure)
+            figureTimer.start()
+        }
         const gap = lastSample > 0 ? now - lastSample : 0
         lastSample = now
         follow.stop()
@@ -167,7 +184,7 @@ Item {
         anchors.verticalCenterOffset: -dial.height * 0.01
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: isNaN(dial.value) ? "––" : Math.round(dial.value).toLocaleString(Qt.locale(), 'f', 0)
+            text: isNaN(dial.figure) ? "––" : Math.round(dial.figure).toLocaleString(Qt.locale(), 'f', 0)
             color: theme.text
             // Four digits (rpm) need a smaller figure than three.
             font.pixelSize: Math.round(Math.min(dial.width, dial.height) * (dial.max >= 1000 ? 0.17 : 0.26))

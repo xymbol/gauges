@@ -88,8 +88,8 @@ restyles all of them at once:
 | cold, warn, danger, ok | `cyan` (or `blue`), `yellow`, `red`, `green` | zones and alerts |
 
 Arcs and needles sweep to each new reading over the time since the one before, so they
-move steadily instead of jumping, about one reading behind; the numbers always show the
-latest reading.
+move steadily instead of jumping, about one reading behind. The numbers change at most
+three times a second, to the latest reading, so they stay readable.
 
 A light theme (`mode = "light"`) makes the whole app light. `src/theme.{h,cpp}` is the same
 file in gauges and carview; keep them in step.
